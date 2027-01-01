@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 
 const runtimeFiles = [
   "server.js",
+  "ai.js",
   "app.js",
   "sources.js",
   "teacher-tools.js",

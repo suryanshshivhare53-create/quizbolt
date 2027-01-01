@@ -13,6 +13,7 @@ async function api(action,b){
  const d=await r.json();if(d.error)throw Error(d.error);return d
 }
 let library=[],reports=read('reports',[]),draft,session,ws,state,deadline
+let generationMode="offline"
 let teacherAccess=false
 function nav(active){
  if(!teacherAccess){
@@ -26,7 +27,7 @@ function select(id,items,suffix,k,chosen){return '<label>'+icon(k)+'<select aria
 function home(){
  if(!teacherAccess)return join()
  nav(0)
- main.innerHTML=`<section class="hero"><div class="compose"><b class="tag">${icon('spark')} AI QUIZ MAKER</b>
+ main.innerHTML=`<section class="hero"><div class="compose"><b class="tag">${icon('spark')} ${generationMode==="gpt"?"GPT QUIZ MAKER":"OFFLINE QUIZ MAKER"}</b>
  <h1>What’s the topic?</h1>
  <div class="prompt"><textarea id="prompt" maxlength="9000" placeholder="Describe your quiz or paste your study notes here…" aria-label="Topic"></textarea>
  <details class="learning"><summary>Teacher notes or PDF</summary><label class="upload">Import PDF<input id="pdfFile" type="file" accept="application/pdf" onchange="importPdf(this)"></label><textarea id="notes" maxlength="60000" aria-label="Teacher notes" placeholder="Paste source notes here. Use # headings to group topics."></textarea><span id="pdfStatus" role="status"></span></details><details class="learning"><summary>Learning settings</summary><div class="fields"><label>Grade level<select id="grade"><option>Any grade</option><option>Elementary</option><option>Middle school</option><option>High school</option><option>College</option></select></label><label>Learning objective<input id="objective" maxlength="240" placeholder="What should students learn?"></label></div></details><div class="tools">${select('count',[5,10],' questions','list')}${select('level',['Easy','Medium','Hard'],'','chart','Medium')}${button(icon('spark')+'Generate quiz','generate(this)','dark')}</div></div>
@@ -145,7 +146,7 @@ async function initialize(){
  if(room!==null)return join(room)
  const saved=JSON.parse(sessionStorage.room||'null')
  if(saved?.name)return connect(saved)
- teacherAccess=(await api('access',{})).teacher
+ const access=await api('access',{});teacherAccess=access.teacher;generationMode=access.aiMode||'offline'
  if(!teacherAccess)return join()
  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/teacher-tools.js';script.onload=resolve;script.onerror=reject;document.head.append(script)})
  library=read('library',banks.map((b,i)=>({...sample(b),key:i+1})))

@@ -16,6 +16,6 @@ export default defineRailway(() => {
   });
   return project("quizbolt", {
     resources: [app, reports],
-    variables: { ignore: ["RAILWAY_*", "quizbolt/TEACHER_PASSWORD", "quizbolt/FRONTEND_ORIGIN", "quizbolt/OPENAI_API_KEY"] }
+    variables: { ignore: ["RAILWAY_*", "quizbolt/TEACHER_PASSWORD", "quizbolt/FRONTEND_ORIGIN", "quizbolt/OPENAI_API_KEY", "quizbolt/OPENAI_MODEL"] }
   });
 });
